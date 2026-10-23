@@ -3,110 +3,240 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Солнышко — письмо о космосе</title>
+  <meta name="theme-color" content="#020617" />
+  <title>Моей звёздочке ✦</title>
   <style>
-    :root{ --bg1:#020617; --bg2:#0b1740; --text:#fff; }
-    *{box-sizing:border-box;margin:0;padding:0}
-    html,body{height:100%;font-family:'Inter',system-ui,sans-serif;background:radial-gradient(circle at 50% 20%,#11205e 0%,#020617 80%);color:var(--text);overflow:hidden;}
-    .wrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;}
-    canvas#stars{position:absolute;inset:0;z-index:0;background:transparent;}
-    .content{z-index:2;max-width:700px;line-height:1.6;}
-    .splash{font-size:20px;opacity:0;transform:translateY(10px);transition:opacity 1.2s ease,transform 1.2s ease;}
-    .splash.show{opacity:1;transform:none;}
-    .mainText{display:none;font-size:17px;max-height:70vh;overflow:auto;margin-top:20px;word-wrap:break-word;}
-    .btn{margin-top:15px;padding:8px 14px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.05);border-radius:10px;color:white;cursor:pointer;font-size:14px;display:none;}
+    :root {
+      --white: #fffafc;
+      --muted: #d9ddff;
+      --pink: #ffc6df;
+      --glass: rgba(10, 17, 51, .48);
+      --line: rgba(255,255,255,.16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+    body {
+      min-height: 100svh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--white);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(39, 59, 145, .65) 0%, transparent 48%),
+        radial-gradient(ellipse at 12% 82%, rgba(94, 44, 130, .20) 0%, transparent 38%),
+        radial-gradient(ellipse at 88% 60%, rgba(32, 75, 148, .20) 0%, transparent 35%),
+        linear-gradient(145deg, #07112e 0%, #020617 56%, #08091e 100%);
+      overflow-x: hidden;
+    }
+    canvas#stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .wrap {
+      position: relative; z-index: 1; min-height: 100svh;
+      display: grid; place-items: center; padding: 28px 16px;
+    }
+    .content { width: min(720px, 100%); text-align: center; }
+    .eyebrow {
+      color: #c8d1ff; font-size: 11px; letter-spacing: .28em;
+      text-transform: uppercase; margin-bottom: 22px; opacity: .8;
+    }
+    .moon { font-size: 34px; margin-bottom: 15px; filter: drop-shadow(0 0 18px rgba(255,230,250,.45)); }
+    .splash {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(25px, 5vw, 42px); line-height: 1.28;
+      letter-spacing: -.025em; text-wrap: balance;
+      text-shadow: 0 0 35px rgba(163, 177, 255, .22);
+      opacity: 0; transform: translateY(12px);
+      transition: opacity 1.3s ease, transform 1.3s ease;
+    }
+    .splash.show { opacity: 1; transform: translateY(0); }
+    .hint { color: #bdc7f5; font-size: 13px; margin-top: 22px; opacity: 0; transition: opacity .8s ease; }
+    .hint.show { opacity: .8; }
+    .letter {
+      display: none; margin: 0 auto; padding: clamp(22px, 5vw, 38px);
+      text-align: left; line-height: 1.9; font-size: clamp(15px, 2.2vw, 17px);
+      color: #f2f3ff; white-space: pre-line;
+      background: linear-gradient(135deg, rgba(19, 29, 72, .70), rgba(14, 12, 43, .48));
+      border: 1px solid var(--line); border-radius: 24px;
+      box-shadow: 0 24px 90px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.06);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      max-height: 68svh; overflow-y: auto; scrollbar-width: thin;
+      scrollbar-color: rgba(201,210,255,.35) transparent;
+      animation: rise 1s ease both;
+    }
+    .letter p { margin-bottom: 16px; }
+    .letter .signoff { color: var(--pink); text-align: center; font-family: Georgia, serif; font-size: 22px; margin: 22px 0 0; }
+    .actions { min-height: 54px; }
+    .btn {
+      margin-top: 22px; padding: 12px 19px; border: 1px solid rgba(255,255,255,.23);
+      border-radius: 999px; color: #fff; font: inherit; font-size: 14px;
+      background: rgba(255,255,255,.07); cursor: pointer;
+      box-shadow: 0 0 30px rgba(138,154,255,.08);
+      transition: transform .2s ease, background .2s ease, border-color .2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.4); }
+    .btn:focus-visible { outline: 2px solid var(--pink); outline-offset: 4px; }
+    .heart { position: fixed; z-index: 0; pointer-events: none; opacity: 0; animation: floatUp 7s ease-in forwards; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes floatUp { 0% { opacity: 0; transform: translateY(12px) scale(.7) rotate(-8deg); } 15% { opacity: .55; } 80% { opacity: .4; } 100% { opacity: 0; transform: translateY(-85vh) scale(1.2) rotate(18deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
-  <canvas id="stars"></canvas>
-  <div class="wrap">
-    <div class="content">
-      <div id="splash" class="splash">Солнышко, я тут тебя сильно люблю, у меня для тебя кое-что есть...</div>
-      <div id="mainText" class="mainText"></div>
-      <button id="replay" class="btn">Посмотреть снова</button>
-    </div>
-  </div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <main class="wrap">
+    <section class="content" aria-live="polite">
+      <div class="eyebrow">маленькое послание из моей вселенной</div>
+      <div class="moon" aria-hidden="true">☾ ✦</div>
+      <div id="splash" class="splash">Для самой тёплой звёздочки в моей вселенной…</div>
+      <div id="hint" class="hint">у меня есть кое-что, что я хочу тебе сказать ♡</div>
+      <article id="letter" class="letter"></article>
+      <div class="actions">
+        <button id="replay" class="btn" type="button" style="display:none">Прочитать ещё раз ↺</button>
+      </div>
+    </section>
+  </main>
   <script>
-    const splashText = `Солнышко, я тут тебя сильно люблю, у меня для тебя кое-что есть...`;
-    const fullText = `Звёздочка моя, ты стала для меня самым дорогим во всей вселенной. Я люблю тебя больше, чем самого себя — искренне, всем сердцем.
-Когда тебе грустно, я всегда рядом, готов поддержать и обнять, сделать всё, чтобы тебе стало легче.
-Я хочу проводить с тобой каждое мгновение — просто быть рядом, смотреть вместе на звёзды, говорить ни о чём, вспоминать самые разные моменты — и счастливые, и грустные.
-Даже если мы когда-то поссоримся, даже если между нами будут расстояния, даже если ты плачешь или смеёшься — я всё равно буду тебя любить, во всех твоих состояниях.
-Моя звёздочка, я люблю тебя безумно. И я безмерно рад, что ты есть в моей жизни.
-В моей жизни ты стала самой яркой звездой ❤️`;
+    const splashText = 'Для самой тёплой звёздочки в моей вселенной…';
+    const paragraphs = [
+      'Знаешь, иногда среди обычных дней появляется человек, рядом с которым всё становится чуточку светлее. Для меня таким человеком стала ты.',
+      'Мне нравится просто быть с тобой: разговаривать обо всём на свете, смеяться над глупостями, делиться мыслями и даже молчать, когда слова совсем не нужны.',
+      'Я не обещаю, что каждый день будет идеальным. Но мне хочется беречь то хорошее, что есть между нами, слушать тебя, поддерживать и вместе проходить через непростые моменты.',
+      'Если однажды тебе станет грустно, пожалуйста, помни: тебе не обязательно всегда быть сильной или улыбаться. Ты можешь быть собой — и это уже очень ценно.',
+      'Если бы я мог подарить тебе что-то одно, я бы подарил тебе возможность увидеть себя моими глазами — чтобы ты почувствовала, сколько в тебе света, нежности и всего того, за что я тебя ценю.'
+    ];
+    const signoff = 'Ты — моя любимая звёздочка. ♡';
 
     const splash = document.getElementById('splash');
-    const mainText = document.getElementById('mainText');
+    const hint = document.getElementById('hint');
+    const letter = document.getElementById('letter');
     const replay = document.getElementById('replay');
+    let timers = [];
 
-    function start(){
+    function clearTimers() {
+      timers.forEach(clearTimeout);
+      timers = [];
+    }
+    function later(fn, ms) {
+      const id = setTimeout(fn, ms);
+      timers.push(id);
+    }
+    function showLetter() {
+      splash.style.display = 'none';
+      hint.classList.remove('show');
+      letter.style.display = 'block';
+      letter.innerHTML = '';
+      replay.style.display = 'none';
+
+      const all = [...paragraphs, signoff];
+      let pIndex = 0, charIndex = 0, current = null;
+      function type() {
+        if (pIndex >= all.length) {
+          replay.style.display = 'inline-block';
+          return;
+        }
+        if (charIndex === 0) {
+          current = document.createElement('p');
+          if (pIndex === all.length - 1) current.className = 'signoff';
+          letter.appendChild(current);
+        }
+        const text = all[pIndex];
+        current.textContent += text[charIndex];
+        charIndex++;
+        letter.scrollTop = letter.scrollHeight;
+        if (charIndex >= text.length) {
+          pIndex++;
+          charIndex = 0;
+          later(type, 420);
+        } else {
+          later(type, 24);
+        }
+      }
+      type();
+      makeHeart();
+    }
+    function start() {
+      clearTimers();
       splash.textContent = splashText;
+      splash.style.display = 'block';
       splash.classList.remove('show');
-      mainText.style.display='none';
-      replay.style.display='none';
-      setTimeout(()=>splash.classList.add('show'),50);
-      setTimeout(()=>{
+      hint.classList.remove('show');
+      letter.style.display = 'none';
+      letter.innerHTML = '';
+      replay.style.display = 'none';
+      later(() => splash.classList.add('show'), 60);
+      later(() => hint.classList.add('show'), 850);
+      later(() => {
         splash.classList.remove('show');
-        setTimeout(()=>showText(),1000);
-      },4000);
+        hint.classList.remove('show');
+        later(showLetter, 900);
+      }, 3600);
+    }
+    replay.addEventListener('click', start);
+    start();
+
+    function makeHeart() {
+      const symbols = ['♡', '✦', '♥'];
+      setInterval(() => {
+        if (document.hidden || Math.random() > .55) return;
+        const el = document.createElement('span');
+        el.className = 'heart';
+        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        el.style.left = (8 + Math.random() * 84) + 'vw';
+        el.style.top = (75 + Math.random() * 20) + 'vh';
+        el.style.fontSize = (12 + Math.random() * 14) + 'px';
+        el.style.color = Math.random() > .5 ? '#ffd4e7' : '#d9ddff';
+        el.style.animationDuration = (6 + Math.random() * 4) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 10500);
+      }, 1800);
     }
 
-    function showText(){
-      mainText.textContent='';
-      mainText.style.display='block';
-      let i=0;
-      const speed = 60;
-      function step(){
-        if(i<fullText.length){
-          mainText.textContent += fullText[i];
-          i++;
-          setTimeout(step,speed);
-        } else replay.style.display='inline-block';
+    // Звёзды и кометы
+    const canvas = document.getElementById('stars');
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0, stars = [], comets = [];
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      stars = Array.from({length: Math.min(190, Math.floor(w * h / 6500))}, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        r: Math.random() * 1.25 + .25, alpha: Math.random(),
+        speed: Math.random() * .012 + .003
+      }));
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    function addComet() {
+      comets.push({
+        x: -40, y: Math.random() * h * .72,
+        length: 75 + Math.random() * 125,
+        speed: 2.2 + Math.random() * 2.4, alpha: .85
+      });
+    }
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      for (const s of stars) {
+        s.alpha += s.speed * (s.alpha > .85 ? -1 : 1);
+        if (s.alpha < .15) s.alpha = .15;
+        if (s.alpha > 1) s.alpha = 1;
+        ctx.fillStyle = `rgba(231,236,255,${s.alpha})`;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
       }
-      step();
-    }
-
-    replay.onclick = ()=>start();
-    window.onload = ()=>start();
-
-    const canvas=document.getElementById('stars');
-    const ctx=canvas.getContext('2d');
-    let w,h,stars=[];
-    function resize(){w=canvas.width=innerWidth;h=canvas.height=innerHeight;}
-    window.addEventListener('resize',resize);resize();
-
-    for(let i=0;i<150;i++){
-      stars.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.2+0.2,alpha:Math.random(),d:Math.random()*0.02+0.005});
-    }
-
-    let comets=[];
-    function addComet(){
-      const y=Math.random()*h*0.8;
-      comets.push({x:-50,y:y,length:Math.random()*150+100,speed:Math.random()*4+3,alpha:1});
-    }
-
-    function draw(){
-      ctx.clearRect(0,0,w,h);
-      for(let s of stars){
-        s.alpha += s.d;
-        if(s.alpha<=0||s.alpha>=1)s.d*=-1;
-        ctx.fillStyle=`rgba(255,255,255,${s.alpha})`;
-        ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+      for (const c of comets) {
+        const grad = ctx.createLinearGradient(c.x, c.y, c.x - c.length, c.y - c.length * .22);
+        grad.addColorStop(0, `rgba(220,230,255,${c.alpha})`);
+        grad.addColorStop(1, 'rgba(220,230,255,0)');
+        ctx.strokeStyle = grad; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(c.x - c.length, c.y - c.length * .22); ctx.stroke();
+        c.x += c.speed; c.y += c.speed * .22; c.alpha -= .008;
       }
-      for(let c of comets){
-        const grad=ctx.createLinearGradient(c.x,c.y,c.x-c.length,c.y-0.2*c.length);
-        grad.addColorStop(0,`rgba(255,255,255,${c.alpha})`);
-        grad.addColorStop(1,'rgba(255,255,255,0)');
-        ctx.strokeStyle=grad;
-        ctx.lineWidth=2;
-        ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(c.x-c.length,c.y-0.2*c.length);ctx.stroke();
-        c.x+=c.speed; c.y+=0.2*c.speed; c.alpha-=0.01;
-      }
-      comets=comets.filter(c=>c.alpha>0);
+      comets = comets.filter(c => c.alpha > 0 && c.x < w + 220);
       requestAnimationFrame(draw);
     }
     draw();
-    setInterval(()=>{ if(Math.random()<0.3)addComet(); },4000);
+    setInterval(() => { if (Math.random() < .45) addComet(); }, 2800);
   </script>
 </body>
 </html>
